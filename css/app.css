@@ -197,6 +197,10 @@ textarea { resize: vertical; }
 
 #photoPreview { max-width: 120px; border-radius: 6px; margin-top: 8px; }
 
+#importedTextPanel { margin-top: 14px; }
+#importedTextPanel summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+#importedTextArea { width: 100%; font-family: Consolas, monospace; font-size: 0.85rem; margin-top: 8px; }
+
 .app-footer {
   text-align: center;
   color: var(--muted);

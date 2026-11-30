@@ -342,6 +342,7 @@ function wireReviewActions() {
     cvData = defaultData();
     localStorage.removeItem(STORAGE_KEY);
     resetFormToData();
+    showImportedText('');
     showStep(0);
   });
 }
@@ -360,6 +361,7 @@ function wireEntryChoice() {
   document.getElementById('choiceNew').addEventListener('click', () => {
     cvData = defaultData();
     resetFormToData();
+    showImportedText('');
     showStep(1);
   });
   document.getElementById('choiceEdit').addEventListener('click', () => {
@@ -373,12 +375,21 @@ function wireEntryChoice() {
       try {
         cvData = Object.assign(defaultData(), JSON.parse(reader.result));
         resetFormToData();
+        showImportedText('');
         showStep(1);
       } catch (err) {
         alert('לא הצלחתי לקרוא את הקובץ - ודא/י שזהו קובץ JSON שהורד מהכלי הזה.');
       }
     };
     reader.readAsText(file);
+  });
+  document.getElementById('choiceImport').addEventListener('click', () => {
+    document.getElementById('importFileInput').click();
+  });
+  document.getElementById('importFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    handleImportedFile(file);
   });
 }
 

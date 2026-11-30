@@ -19,7 +19,7 @@
     <!-- Step 0: New or Edit -->
     <section class="step" data-step="0">
       <h2>שלב 1 - חדש או עריכה?</h2>
-      <p>רוצה להתחיל קורות חיים חדשים, או להמשיך לערוך קובץ נתונים ששמרת בעבר מהכלי הזה?</p>
+      <p>רוצה להתחיל קורות חיים חדשים, להמשיך לערוך קובץ נתונים ששמרת בעבר, או לייבא קובץ Word/PDF קיים?</p>
       <div class="choice-row">
         <button class="choice-card" id="choiceNew">
           <strong>חדש מאפס</strong>
@@ -29,9 +29,19 @@
           <strong>המשך עריכה</strong>
           <span>טוענים קובץ נתונים (JSON) שהורדת בעבר מהכלי הזה</span>
         </button>
+        <button class="choice-card" id="choiceImport">
+          <strong>ייבוא מ-Word / PDF קיים</strong>
+          <span>מחלץ את הטקסט מהקובץ ומנסה לזהות אימייל/טלפון/לינקדאין אוטומטית</span>
+        </button>
       </div>
       <input type="file" id="loadDataInput" accept="application/json" hidden>
-      <p class="hint">שימי/ שים לב: הכלי אינו קורא קובצי Word/PDF קיימים באופן אוטומטי (אין בו AI). אפשר להעתיק נתונים ידנית מקורות חיים קיימים לתוך הטופס.</p>
+      <input type="file" id="importFileInput" accept=".docx,.pdf" hidden>
+      <p class="hint">
+        שימי/ שים לב: הזיהוי האוטומטי מבוסס על חילוץ טקסט + חיפוש תבניות (regex), לא AI - הוא
+        יודע למצוא אימייל/טלפון/לינקדאין אבל לא "להבין" מבנה של ניסיון תעסוקתי או השכלה. את/ה
+        תצטרך/י להעתיק ידנית את שאר הפרטים מהטקסט שיוצג. קובצי Word ישנים בפורמט <code>.doc</code>
+        (לא <code>.docx</code>) אינם נתמכים.
+      </p>
     </section>
 
     <!-- Step 1: Style -->
@@ -64,6 +74,12 @@
         <label>העלאת תמונה<input type="file" id="photoFile" accept="image/*"></label>
         <img id="photoPreview" hidden alt="תצוגה מקדימה">
       </div>
+      <details id="importedTextPanel" hidden>
+        <summary>טקסט שחולץ מהקובץ שהעלית (להעתקה ידנית לשאר השדות)</summary>
+        <p class="hint">שדות שזוהו אוטומטית (אימייל/טלפון/לינקדאין) כבר מולאו למעלה. העתק/י
+        מכאן את שאר הפרטים (ניסיון תעסוקתי, השכלה, כישורים וכו') לשדות המתאימים בהמשך האשף.</p>
+        <textarea id="importedTextArea" rows="10" readonly></textarea>
+      </details>
     </section>
 
     <!-- Step 3: Summary -->
@@ -151,9 +167,17 @@
   </footer>
 </div>
 
+
+<!-- Optional, purely client-side file-format readers (no data ever leaves the browser):
+     mammoth.js reads .docx, pdf.js reads .pdf. Only their library code is fetched from the
+     CDN; the files you upload are parsed locally and never sent anywhere. -->
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+
 <script src="js/data.js"></script>
 <script src="js/templates.js"></script>
 <script src="js/export.js"></script>
+<script src="js/import.js"></script>
 <script src="js/wizard.js"></script>
 </body>
 </html>
