@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בניית קורות חיים</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <h1>בניית קורות חיים</h1>
+    <p class="subtitle">כלי חינמי לבניית ועריכת קורות חיים - כל הנתונים נשארים בדפדפן שלך בלבד, שום דבר לא נשלח לשרת.</p>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </header>
+
+  <main id="steps">
+
+    <!-- Step 0: New or Edit -->
+    <section class="step" data-step="0">
+      <h2>שלב 1 - חדש או עריכה?</h2>
+      <p>רוצה להתחיל קורות חיים חדשים, או להמשיך לערוך קובץ נתונים ששמרת בעבר מהכלי הזה?</p>
+      <div class="choice-row">
+        <button class="choice-card" id="choiceNew">
+          <strong>חדש מאפס</strong>
+          <span>מתחילים טופס ריק</span>
+        </button>
+        <button class="choice-card" id="choiceEdit">
+          <strong>המשך עריכה</strong>
+          <span>טוענים קובץ נתונים (JSON) שהורדת בעבר מהכלי הזה</span>
+        </button>
+      </div>
+      <input type="file" id="loadDataInput" accept="application/json" hidden>
+      <p class="hint">שימי/ שים לב: הכלי אינו קורא קובצי Word/PDF קיימים באופן אוטומטי (אין בו AI). אפשר להעתיק נתונים ידנית מקורות חיים קיימים לתוך הטופס.</p>
+    </section>
+
+    <!-- Step 1: Style -->
+    <section class="step" data-step="1" hidden>
+      <h2>שלב 2 - בחירת סטייל</h2>
+      <p>בחר/י אחד מתוך 5 עיצובים. אפשר להחליף בהמשך בלי לאבד נתונים.</p>
+      <div class="style-grid" id="styleGrid">
+        <button class="style-card" data-style="1"><span class="swatch swatch-1"></span><strong>Modern Minimal</strong><small>עמודה אחת, נקי ומודרני</small></button>
+        <button class="style-card" data-style="2"><span class="swatch swatch-2"></span><strong>Classic Professional</strong><small>שחור-לבן, ידידותי ל-ATS</small></button>
+        <button class="style-card" data-style="3"><span class="swatch swatch-3"></span><strong>Creative Sidebar</strong><small>סייד-בר צבעוני + עמודה ראשית</small></button>
+        <button class="style-card" data-style="4"><span class="swatch swatch-4"></span><strong>Elegant Executive</strong><small>פונט serif, פלטת כחול-זהב</small></button>
+        <button class="style-card" data-style="5"><span class="swatch swatch-5"></span><strong>Tech Compact</strong><small>צפוף, עם מדדי מיומנות</small></button>
+      </div>
+    </section>
+
+    <!-- Step 2: Personal -->
+    <section class="step" data-step="2" hidden>
+      <h2>שלב 3א - פרטים אישיים</h2>
+      <div class="grid2">
+        <label>שם מלא *<input type="text" id="fullName" required></label>
+        <label>תפקיד / תואר מבוקש<input type="text" id="jobTitle" placeholder="לדוגמה: מפתח/ת Full-Stack"></label>
+        <label>טלפון<input type="tel" id="phone"></label>
+        <label>אימייל *<input type="email" id="email" required></label>
+        <label>מיקום (עיר/אזור)<input type="text" id="location"></label>
+        <label>לינקדאין<input type="url" id="linkedin" placeholder="https://linkedin.com/in/..."></label>
+        <label>פורטפוליו / GitHub / אתר אישי<input type="url" id="website"></label>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="includePhoto"> לכלול תמונה (שימי לב: בחלק מהמדינות/מערכות ATS לא מומלץ)</label>
+      <div id="photoUploadRow" hidden>
+        <label>העלאת תמונה<input type="file" id="photoFile" accept="image/*"></label>
+        <img id="photoPreview" hidden alt="תצוגה מקדימה">
+      </div>
+    </section>
+
+    <!-- Step 3: Summary -->
+    <section class="step" data-step="3" hidden>
+      <h2>שלב 3ב - תקציר מקצועי</h2>
+      <label>תקציר קצר (2-3 משפטים)<textarea id="summaryText" rows="3"></textarea></label>
+      <div class="grid2">
+        <label>שנות ניסיון<input type="text" id="yearsExp"></label>
+        <label>3-5 חוזקות עיקריות (מופרדות בפסיקים)<input type="text" id="strengths"></label>
+      </div>
+    </section>
+
+    <!-- Step 4: Experience -->
+    <section class="step" data-step="4" hidden>
+      <h2>שלב 3ג - ניסיון תעסוקתי</h2>
+      <div id="experienceList"></div>
+      <button type="button" class="btn-add" id="addExperience">+ הוספת תפקיד</button>
+    </section>
+
+    <!-- Step 5: Education -->
+    <section class="step" data-step="5" hidden>
+      <h2>שלב 3ד - השכלה</h2>
+      <div id="educationList"></div>
+      <button type="button" class="btn-add" id="addEducation">+ הוספת תואר/הסמכה</button>
+    </section>
+
+    <!-- Step 6: Skills -->
+    <section class="step" data-step="6" hidden>
+      <h2>שלב 3ה - כישורים ושפות</h2>
+      <label>כישורים טכניים / מקצועיים (מופרדים בפסיקים)<input type="text" id="hardSkills"></label>
+      <div id="languagesList"></div>
+      <button type="button" class="btn-add" id="addLanguage">+ הוספת שפה</button>
+      <label>הסמכות / רישיונות (אופציונלי, מופרדים בפסיקים)<input type="text" id="certifications"></label>
+    </section>
+
+    <!-- Step 7: Format + extras -->
+    <section class="step" data-step="7" hidden>
+      <h2>שלב 3ו - העדפות פורמט</h2>
+      <div class="grid2">
+        <label>אורך מועדף
+          <select id="pageLength">
+            <option value="one">עמוד אחד</option>
+            <option value="two">שני עמודים</option>
+          </select>
+        </label>
+        <label>שפת פלט
+          <select id="outputLanguage">
+            <option value="he">עברית</option>
+            <option value="en">אנגלית</option>
+            <option value="other">אחר</option>
+          </select>
+        </label>
+      </div>
+      <details>
+        <summary>תוספות אופציונליות (פתח/י רק אם רוצים)</summary>
+        <label>פרויקטים בולטים (שורה לכל פרויקט, אפשר קישור)<textarea id="projects" rows="2"></textarea></label>
+        <label>התנדבות<textarea id="volunteer" rows="2"></textarea></label>
+        <label>פרסים / פרסומים<textarea id="awards" rows="2"></textarea></label>
+        <label class="checkbox-row"><input type="checkbox" id="referencesLine"> להוסיף שורת "המלצות זמינות לפי בקשה"</label>
+      </details>
+    </section>
+
+    <!-- Step 8: Review / Generate -->
+    <section class="step" data-step="8" hidden>
+      <h2>שלב 4-5 - תצוגה מקדימה והורדה</h2>
+      <div class="review-actions">
+        <button type="button" id="btnDownloadHtml" class="btn-primary">הורדת קובץ HTML</button>
+        <button type="button" id="btnDownloadText">הורדת גרסת טקסט/Markdown</button>
+        <button type="button" id="btnPrint">הדפסה / שמירה כ-PDF</button>
+        <button type="button" id="btnSaveData">שמירת נתונים (JSON) להמשך עריכה</button>
+        <button type="button" id="btnStartOver">התחלה מחדש</button>
+      </div>
+      <iframe id="previewFrame" title="תצוגה מקדימה של קורות החיים"></iframe>
+    </section>
+
+  </main>
+
+  <nav class="step-nav">
+    <button type="button" id="btnBack">חזרה</button>
+    <button type="button" id="btnNext">הבא</button>
+  </nav>
+
+  <footer class="app-footer">
+    <p>הכלי פועל כולו בדפדפן - אין שמירה בשרת, אין AI, אין מעקב. קוד פתוח.</p>
+  </footer>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/export.js"></script>
+<script src="js/wizard.js"></script>
+</body>
+</html>
